@@ -1457,6 +1457,13 @@
       return '<div class="mc-stat"><div class="mc-stat-label">'+label+'</div><div class="mc-stat-value" style="color:'+cor+'">'+fmtBRL(valor)+'</div></div>';
     }
     function corSinal(v){ return v >= 0 ? 'var(--positive)' : 'var(--negative)'; }
+    // Acumulado do mês (o mesmo valor da coluna "Acumulado do mês" da aba Fluxo de caixa), por banco e total.
+    var acumPorConta = {};
+    ['fc1','fc2','fc3',null].forEach(function(c){
+      var mapa = {};
+      buildFluxoRows(c).forEach(function(r){ mapa[r.month] = r.acumulado; });
+      acumPorConta[c === null ? 'total' : c] = mapa;
+    });
     // Uma linha por banco: receita do mês (sem o saldo anterior), despesas e resultado.
     function linhaBanco(m, conta, nome){
       var tc = monthTotals(m, conta);
@@ -1467,6 +1474,7 @@
         mcStat('Receita do mês ' + nome, receita, 'var(--positive)') +
         mcStat('Despesas do mês ' + nome, despesa, 'var(--negative)') +
         mcStat('Resultado do mês ' + nome, resultado, corSinal(resultado)) +
+        mcStat('Acumulado do mês ' + nome, acumPorConta[conta][m] || 0, corSinal(acumPorConta[conta][m] || 0)) +
       '</div>';
     }
     return withData.map(function(m){
@@ -1479,6 +1487,7 @@
         '<div class="mc-row">' +
           mcStat('Receita do mês + saldo anterior', receitaMaisSaldoAnterior, 'var(--positive)') +
           mcStat('Receita do mês - despesas do mês Santander / Nubank / Itaú', receitaMenosDespesa, corSinal(receitaMenosDespesa)) +
+          mcStat('Acumulado do mês Santander / Nubank / Itaú', acumPorConta.total[m] || 0, corSinal(acumPorConta.total[m] || 0)) +
         '</div>' +
         linhaBanco(m, 'fc1', 'Santander') +
         linhaBanco(m, 'fc2', 'Nubank') +
